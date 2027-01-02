@@ -1,5 +1,5 @@
 name = "Draw the playing track's waveform"
-status = "inprogress"
+status = "done"
 owner = "claudia"
 description = """
 The terminal player draws the shape of the whole playing track, winamp style, since segue 0.7.0. The same on a phone, iPad and Mac.
@@ -29,6 +29,6 @@ The terminal player draws the shape of the whole playing track, winamp style, si
 
 - Holding a pointer or a Pencil over it shows the marker and the time there, without moving anything. Seen on the Mac with the hover forced on, as the simulator doesn't pass hovering on. Still to do: hover for real with a mouse and a Pencil"""
 created_at = "2027-01-02T03:34:57.126543Z"
-updated_at = "2027-01-02T04:52:41.472016Z"
+updated_at = "2027-01-02T06:18:29.587140Z"
 tags = ["ui"]
 priority = "low"
