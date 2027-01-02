@@ -48,7 +48,14 @@ def problem(folder):
     extra = {p.name for p in made.iterdir()} - {"manifest.json"} - {f["name"] for f in files.values()}
     if extra:
         return f"unexpected files in .segue: {sorted(extra)}"
-    library = zlib.decompress((made / files["library"]["name"]).read_bytes(), -zlib.MAX_WBITS)
+    contents = {}
+    for kind, file in files.items():
+        data = (made / file["name"]).read_bytes()
+        contents[kind] = zlib.decompress(data, -zlib.MAX_WBITS) if file["compressed"] else data
+        # Nobody needs to know where it is on this computer.
+        if str(Path.home()).encode() in contents[kind]:
+            return f"{kind} says where things are on this computer"
+    library = contents["library"]
     here = tracks(folder)
     # Marks and measurements outlive the tracks they were made of, so they count too.
     for table in ("tracks", "cues", "loudness", "quality"):
@@ -60,9 +67,13 @@ def problem(folder):
         return "some of the folder's tracks are missing"
     if "covers" in files:
         folders = {str(Path(key).parent) for key in here}
-        strays = rows((made / files["covers"]["name"]).read_bytes(), "SELECT folder FROM covers") - folders
+        strays = rows(contents["covers"], "SELECT folder FROM covers") - folders
         if strays:
             return f"covers for {len(strays)} other folders, such as {sorted(strays)[0]}"
+    if "waveforms" in files:
+        strays = rows(contents["waveforms"], "SELECT key FROM waveforms") - here
+        if strays:
+            return f"{len(strays)} waveforms that aren't of the folder's tracks, such as {sorted(strays)[0]}"
     if "waveforms" in files:
         strays = rows(zlib.decompress((made / files["waveforms"]["name"]).read_bytes(), -zlib.MAX_WBITS), "SELECT key FROM waveforms") - here
         if strays:
